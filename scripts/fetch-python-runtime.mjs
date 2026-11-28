@@ -40,9 +40,16 @@ function makeRuntimeLinksRelative(directory, extractedRoot, destinationRoot) {
 }
 
 const response = await fetch('https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest', {
-  headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'CodeSpecs-runtime-packager' }
+  headers: {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'CodeSpecs-runtime-packager',
+    ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {})
+  }
 });
-if (!response.ok) throw new Error(`Could not read the Python runtime release list (${response.status}).`);
+if (!response.ok) {
+  const details = (await response.text()).slice(0, 500);
+  throw new Error(`Could not read the Python runtime release list (${response.status}): ${details}`);
+}
 const release = await response.json();
 const scratch = mkdtempSync(join(tmpdir(), 'codespecs-python-'));
 
