@@ -1,46 +1,49 @@
 import type { ExecutionTrace, ToolchainStatus, TraceRequest } from '../../src/shared/traceSchema';
 import { runCppTrace } from './cppRunner';
 import { runPythonTrace } from './pyRunner';
-import { runJsTrace } from './jsRunner';
-import { probeBinaryVersion, resolvePythonCommand } from './toolchainResolver';
+import {
+  probeBinaryVersion,
+  probeGdbPython,
+  probeLldbPython,
+  resolvePythonCommand
+} from './toolchainResolver';
 
 const DEFAULT_MAX_STEPS = 1200;
 const DEFAULT_TIMEOUT_MS = 6000;
 
 export async function checkToolchains(): Promise<ToolchainStatus> {
-  const [gcc, gpp, gdb, clang, clangpp, lldb, pyCmd, extNode] = await Promise.all([
+  const [gcc, gpp, gdb, gdbPython, clang, clangpp, lldb, lldbPython, pyCmd] = await Promise.all([
     probeBinaryVersion('gcc', ['--version']),
     probeBinaryVersion('g++', ['--version']),
     probeBinaryVersion('gdb', ['--version']),
+    probeGdbPython(),
     probeBinaryVersion('clang', ['--version']),
     probeBinaryVersion('clang++', ['--version']),
     probeBinaryVersion('lldb', ['--version']),
-    resolvePythonCommand(),
-    probeBinaryVersion('node', ['--version'])
+    probeLldbPython(),
+    resolvePythonCommand()
   ]);
-
-  // JS runner executes inside Electron/Node worker_threads, so Node runtime is always available.
-  const nodeVersion = extNode ?? (process.versions?.node ? `v${process.versions.node} (bundled)` : null);
 
   const versions: ToolchainStatus['versions'] = {};
   if (gcc) versions.gcc = gcc;
   if (gpp) versions.gpp = gpp;
   if (gdb) versions.gdb = gdb;
+  if (gdbPython) versions.gdb = `${gdb ?? 'GDB'} (Python scripting enabled)`;
   if (clang) versions.clang = clang;
   if (clangpp) versions.clangpp = clangpp;
   if (lldb) versions.lldb = lldb;
   if (pyCmd) versions.python3 = pyCmd.version;
-  if (nodeVersion) versions.node = nodeVersion;
 
   return {
     gcc: Boolean(gcc),
     gpp: Boolean(gpp),
     gdb: Boolean(gdb),
+    gdbPython,
     clang: Boolean(clang),
     clangpp: Boolean(clangpp),
     lldb: Boolean(lldb),
+    lldbPython,
     python3: Boolean(pyCmd),
-    node: Boolean(nodeVersion),
     versions
   };
 }
@@ -65,9 +68,6 @@ export async function runTrace(request: TraceRequest): Promise<ExecutionTrace> {
       break;
     case 'python':
       trace = await runPythonTrace(normalized);
-      break;
-    case 'javascript':
-      trace = await runJsTrace(normalized);
       break;
     default:
       trace = {

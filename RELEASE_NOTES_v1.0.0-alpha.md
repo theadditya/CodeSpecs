@@ -4,7 +4,7 @@ The first alpha release of CodeSpecs is here: a desktop app for running code and
 
 ## What’s included
 
-- Run and trace **JavaScript, Python, C, and C++** code.
+- Run and trace **C, C++, and Python** code.
 - Step forward and backward through an execution trace.
 - Inspect variables and memory changes as the program runs.
 - Set breakpoints to jump to specific lines.
@@ -12,9 +12,9 @@ The first alpha release of CodeSpecs is here: a desktop app for running code and
 
 ## Getting started
 
-Download and launch the build for your operating system. Windows builds include a portable `.exe` and an installer `.exe`; find them in the `codespecs-win` artifact for the **Build Cross-Platform Installers** workflow.
+Download and launch the build for your operating system. Windows builds include a portable `.exe` and an installer `.exe`; find them in the `codespecs-win` artifact for the **Build Cross-Platform Installers** workflow. The app bundles Python on Windows, Linux, and macOS. The Windows build also bundles MinGW-w64 for C and C++.
 
-Python, C, and C++ tracing uses tools installed on your computer. You’ll need Python 3 for Python, and a compiler plus a debugger for C and C++. JavaScript uses the runtime bundled with the app.
+Linux C/C++ tracing needs GCC/G++ and GDB with Python support, or Clang/LLDB with Python support. macOS C/C++ tracing needs Xcode Command Line Tools. The C/C++ compiler and debugger are not bundled on Linux or macOS in this alpha release.
 
 ## Alpha release
 

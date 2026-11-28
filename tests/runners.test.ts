@@ -92,30 +92,6 @@ print(dp[1][1])`;
     expect(lenses.some((l) => l.id === 'matrix')).toBe(true);
   });
 
-  it('traces JavaScript Linked List & truncates infinite loops at step cap', async () => {
-    const llCode = `class Node {
-  constructor(v) { this.val = v; this.next = null; }
-}
-const head = new Node(10);
-const n2 = new Node(20);
-head.next = n2;
-console.log(head.next.val);`;
-
-    const llTrace = await runTrace({ language: 'javascript', code: llCode });
-    expect(llTrace.compileError).toBeUndefined();
-    const last = llTrace.steps[llTrace.steps.length - 1];
-    expect(last.stdout.trim()).toBe('20');
-    expect(Object.keys(last.heap).length).toBe(2);
-
-    const infTrace = await runTrace({
-      language: 'javascript',
-      code: 'let x = 0; while (true) { x++; }',
-      maxSteps: 40
-    });
-    expect(infTrace.truncatedReason).toBe('step_limit');
-    expect(infTrace.steps.length).toBe(40);
-  });
-
   it('resolves external runner scripts from packaged resourcesPath when present', async () => {
     const devPy = await resolveRunnerScript('codespecs_py_tracer.py');
     expect(devPy).toContain('codespecs_py_tracer.py');
@@ -154,6 +130,5 @@ console.log(head.next.val);`;
 
     const status = await checkToolchains();
     expect(status.python3).toBe(true);
-    expect(status.node).toBe(true);
   });
 });

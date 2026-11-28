@@ -17,6 +17,7 @@ interface WorkbenchState {
   trace: ExecutionTrace | null;
   currentStepIdx: number;
   isRunning: boolean;
+  runVersion: number;
   isPlaying: boolean;
   playbackSpeed: number; // 0.25 .. 4
 
@@ -69,6 +70,7 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
   trace: null,
   currentStepIdx: 0,
   isRunning: false,
+  runVersion: 0,
   isPlaying: false,
   playbackSpeed: 1,
 
@@ -84,8 +86,7 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
     const extMap: Record<LanguageId, string> = {
       c: 'main.c',
       cpp: 'main.cpp',
-      python: 'main.py',
-      javascript: 'main.js'
+      python: 'main.py'
     };
     const match = SNIPPET_LIBRARY.find((t) => t.language === language);
     set({
@@ -94,11 +95,28 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
       code: match ? match.code : get().code,
       trace: null,
       currentStepIdx: 0,
-      isPlaying: false
+      isPlaying: false,
+      isRunning: false,
+      runVersion: get().runVersion + 1,
+      breakpoints: new Set()
     });
   },
-  setCode: (code) => set({ code }),
-  setStdin: (stdin) => set({ stdin }),
+  setCode: (code) => set({
+    code,
+    trace: null,
+    currentStepIdx: 0,
+    isPlaying: false,
+    isRunning: false,
+    runVersion: get().runVersion + 1
+  }),
+  setStdin: (stdin) => set({
+    stdin,
+    trace: null,
+    currentStepIdx: 0,
+    isPlaying: false,
+    isRunning: false,
+    runVersion: get().runVersion + 1
+  }),
   setFileName: (fileName) => set({ fileName }),
   toggleBreakpoint: (line) => {
     const next = new Set(get().breakpoints);
@@ -114,10 +132,13 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
       language: tpl.language,
       code: tpl.code,
       stdin: tpl.stdin ?? '',
-      fileName: `${tpl.id}.${tpl.language === 'cpp' ? 'cpp' : tpl.language === 'python' ? 'py' : tpl.language === 'javascript' ? 'js' : 'c'}`,
+      fileName: `${tpl.id}.${tpl.language === 'cpp' ? 'cpp' : tpl.language === 'python' ? 'py' : 'c'}`,
       trace: null,
       currentStepIdx: 0,
       isPlaying: false,
+      isRunning: false,
+      runVersion: get().runVersion + 1,
+      breakpoints: new Set(),
       activeLens: 'auto',
       graphModeOverride: 'auto',
       sequenceStyle: directives.sequenceStyle ?? 'cells'
@@ -130,7 +151,7 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
     const total = get().trace?.steps.length ?? 0;
     if (total === 0) return;
     const clamped = Math.max(0, Math.min(idx, total - 1));
-    set({ currentStepIdx: clamped });
+    set({ currentStepIdx: clamped, isPlaying: false });
   },
   stepForward: () => {
     const { trace, currentStepIdx } = get();
@@ -168,12 +189,14 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
   setMaxSteps: (maxSteps) => set({ maxSteps }),
 
   runCurrentCode: async () => {
-    const { language, code, stdin, maxSteps, breakpoints } = get();
+    const { language, code, stdin, maxSteps, breakpoints, fileName } = get();
     if (!window.codespecs) return;
-    set({ isRunning: true, isPlaying: false });
+    const runVersion = get().runVersion + 1;
+    set({ isRunning: true, isPlaying: false, runVersion });
     try {
       const directives = parseSpecDirectives(code);
-      const trace = await window.codespecs.runTrace({ language, code, stdin, maxSteps });
+      const trace = await window.codespecs.runTrace({ language, code, fileName, stdin, maxSteps });
+      if (get().runVersion !== runVersion) return;
 
       // Jump to first breakpoint if set, otherwise step 0
       let initialIdx = 0;
@@ -191,6 +214,7 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
+      if (get().runVersion !== runVersion) return;
       set({
         trace: {
           schemaVersion: 1,

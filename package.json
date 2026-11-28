@@ -1,7 +1,7 @@
 {
   "name": "codespecs",
   "version": "0.1.0",
-  "description": "CodeSpecs — Lightweight Desktop Execution & Memory Structure Visualizer",
+  "description": "CodeSpecs — Step-by-step C, C++, and Python visualizer",
   "author": "CodeSpecs <dev@codespecs.local>",
   "homepage": "https://github.com/codespecs/codespecs",
   "main": "./out/main/index.js",
@@ -19,14 +19,11 @@
   "dependencies": {
     "@codemirror/commands": "^6.7.1",
     "@codemirror/lang-cpp": "^6.0.2",
-    "@codemirror/lang-javascript": "^6.2.2",
     "@codemirror/lang-python": "^6.1.6",
     "@codemirror/language": "^6.10.6",
     "@codemirror/state": "^6.4.1",
     "@codemirror/theme-one-dark": "^6.1.2",
     "@codemirror/view": "^6.35.0",
-    "acorn": "^8.14.0",
-    "astring": "^1.9.0",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -59,6 +56,20 @@
       {
         "from": "electron/runners/scripts",
         "to": "scripts",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "packaging/runtimes/mingw",
+        "to": "runtimes/mingw",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "packaging/runtimes/python",
+        "to": "runtimes/python",
         "filter": [
           "**/*"
         ]

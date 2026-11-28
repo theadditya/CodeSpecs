@@ -13,7 +13,7 @@ export async function runPythonTrace(request: TraceRequest): Promise<ExecutionTr
       schemaVersion: 1,
       language: 'python',
       steps: [],
-      compileError: 'Python 3 was not found on PATH (checked python3, python, and py -3).'
+      compileError: 'CodeSpecs could not start Python 3. Try the official bundled release again, or install Python 3 and restart the app.'
     };
   }
 

@@ -43,7 +43,7 @@ app.whenReady().then(() => {
     const res = await dialog.showOpenDialog({
       properties: ['openFile'],
       filters: [
-        { name: 'Source Files', extensions: ['cpp', 'cc', 'c', 'py', 'js', 'mjs'] },
+        { name: 'Source Files', extensions: ['cpp', 'cc', 'cxx', 'c', 'py'] },
         { name: 'All Files', extensions: ['*'] }
       ]
     });
@@ -59,7 +59,7 @@ app.whenReady().then(() => {
     const res = await dialog.showSaveDialog({
       defaultPath: opts.defaultName ?? 'snippet.cpp',
       filters: [
-        { name: 'Source Files', extensions: ['cpp', 'c', 'py', 'js'] },
+        { name: 'Source Files', extensions: ['cpp', 'c', 'py'] },
         { name: 'All Files', extensions: ['*'] }
       ]
     });

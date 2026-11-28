@@ -15,7 +15,6 @@ import { bracketMatching, indentOnInput } from '@codemirror/language';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { cpp } from '@codemirror/lang-cpp';
 import { python } from '@codemirror/lang-python';
-import { javascript } from '@codemirror/lang-javascript';
 import { useWorkbenchStore } from '../../store/workbenchStore';
 import { formatValueShort } from '../../engine/diffEngine';
 import type { LanguageId, TraceStep } from '../../shared/traceSchema';
@@ -124,12 +123,11 @@ function buildInlineSummary(step: TraceStep | undefined): string {
 
 function getLangExt(lang: LanguageId) {
   if (lang === 'python') return python();
-  if (lang === 'javascript') return javascript();
   return cpp();
 }
 
 export const CodeEditor: React.FC = () => {
-  const { language, code, trace, currentStepIdx, breakpoints, setCode, toggleBreakpoint } =
+  const { language, fileName, code, trace, currentStepIdx, breakpoints, setCode, setLanguage, toggleBreakpoint } =
     useWorkbenchStore();
 
   const hostRef = useRef<HTMLDivElement>(null);
@@ -229,10 +227,20 @@ export const CodeEditor: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       <div className="cs-pane-header">
-        <span>Source Editor</span>
-        <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
-          Click gutter to toggle breakpoint
-        </span>
+        <div className="cs-editor-file-meta">
+          <select
+            className="cs-select cs-language-select"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as LanguageId)}
+            aria-label="Programming language"
+          >
+            <option value="cpp">C++ 17</option>
+            <option value="c">C</option>
+            <option value="python">Python 3</option>
+          </select>
+          <span className="cs-editor-filename mono" title={fileName}>{fileName}</span>
+        </div>
+        <span className="cs-editor-hint">Click line number to add a breakpoint</span>
       </div>
       <div ref={hostRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }} />
     </div>

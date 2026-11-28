@@ -34,6 +34,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install bundled Windows runtimes
+        if: matrix.platform == 'win'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-python
+
+      - name: Copy Windows runtimes into app resources
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path packaging/runtimes/mingw | Out-Null
+          Copy-Item -Path C:/msys64/ucrt64 -Destination packaging/runtimes/mingw/ucrt64 -Recurse -Force
+
+      - name: Bundle Python runtime
+        if: matrix.platform == 'linux' || matrix.platform == 'mac'
+        run: node scripts/fetch-python-runtime.mjs ${{ matrix.platform }}
+
       - name: Typecheck & build app
         run: npm run typecheck && npm run build
 

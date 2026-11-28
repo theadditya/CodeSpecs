@@ -22,20 +22,23 @@ export const InspectorDock: React.FC = () => {
           <button
             className={`cs-tab ${inspectorTab === 'variables' ? 'active' : ''}`}
             onClick={() => setInspectorTab('variables')}
+            title="Stack and local variables"
           >
-            Stack & Locals
+            Locals
           </button>
           <button
             className={`cs-tab ${inspectorTab === 'diffs' ? 'active' : ''}`}
             onClick={() => setInspectorTab('diffs')}
+            title="Changes between execution steps"
           >
-            State Diff {mutationCount > 0 ? `(${mutationCount})` : ''}
+            Changes {mutationCount > 0 ? `(${mutationCount})` : ''}
           </button>
           <button
             className={`cs-tab ${inspectorTab === 'console' ? 'active' : ''}`}
             onClick={() => setInspectorTab('console')}
+            title="Program input and output"
           >
-            Console / I/O
+            I/O
           </button>
         </div>
       </div>

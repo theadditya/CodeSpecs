@@ -28,8 +28,6 @@ export const TitleBar: React.FC = () => {
     isPlaying,
     playbackSpeed,
     toolchains,
-    setLanguage,
-    setCode,
     setFileName,
     loadTemplate,
     runCurrentCode,
@@ -64,14 +62,16 @@ export const TitleBar: React.FC = () => {
       if (ext === 'c') lang = 'c';
       else if (ext === 'cpp' || ext === 'cc' || ext === 'cxx') lang = 'cpp';
       else if (ext === 'py') lang = 'python';
-      else if (ext === 'js' || ext === 'mjs') lang = 'javascript';
       useWorkbenchStore.setState({
         language: lang,
         code: res.content,
         fileName: res.filePath.split(/[\\/]/).pop() || res.filePath,
         trace: null,
         currentStepIdx: 0,
-        isPlaying: false
+        isPlaying: false,
+        isRunning: false,
+        breakpoints: new Set(),
+        runVersion: useWorkbenchStore.getState().runVersion + 1
       });
     }
   };
@@ -87,21 +87,28 @@ export const TitleBar: React.FC = () => {
   const toolchainReady = (() => {
     if (!toolchains) return true;
     if (language === 'c') {
-      return (toolchains.gcc && toolchains.gdb) || (Boolean(toolchains.clang) && Boolean(toolchains.lldb));
+      return (toolchains.gcc && toolchains.gdb && toolchains.gdbPython) || (Boolean(toolchains.clang) && Boolean(toolchains.lldbPython));
     }
     if (language === 'cpp') {
-      return (toolchains.gpp && toolchains.gdb) || (Boolean(toolchains.clangpp) && Boolean(toolchains.lldb));
+      return (toolchains.gpp && toolchains.gdb && toolchains.gdbPython) || (Boolean(toolchains.clangpp) && Boolean(toolchains.lldbPython));
     }
     if (language === 'python') return toolchains.python3;
-    return toolchains.node;
+    return false;
   })();
 
   const categories = ['Data Structures', 'Algorithms', 'Memory & Pointers'] as const;
+  const statusDetails = !toolchains
+    ? 'Checking available runtimes and debuggers'
+    : language === 'python'
+      ? toolchains.python3 ? 'Python 3 is ready' : 'Python 3 is missing. Install Python 3 or use a build that includes it.'
+      : toolchainReady
+        ? 'The compiler and Python-enabled debugger are ready'
+        : 'C/C++ tracing needs a compiler and a debugger with Python scripting enabled';
 
   return (
     <header className="cs-titlebar">
-      {/* Left: Brand & Source File */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      {/* Brand and toolchain readiness */}
+      <div className="cs-titlebar-brand-group">
         <div className="cs-brand" title="CodeSpecs — Live Program & Memory Visualizer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="#3B82F6" strokeWidth="1.8" />
@@ -112,38 +119,16 @@ export const TitleBar: React.FC = () => {
           </svg>
           <span>CodeSpecs</span>
         </div>
-
-        <div className="cs-divider-v" />
-
-        <select
-          className="cs-select"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value as LanguageId)}
-          aria-label="Language"
-        >
-          <option value="cpp">C++ 17</option>
-          <option value="c">C</option>
-          <option value="python">Python 3</option>
-          <option value="javascript">JavaScript</option>
-        </select>
-
-        <span className="mono" style={{ color: 'var(--text-secondary)', fontSize: 11.5 }}>
-          {fileName}
-        </span>
-
-        {!toolchainReady && (
-          <span
-            className="cs-badge"
-            style={{ color: 'var(--accent-red)', borderColor: 'rgba(239,68,68,0.4)' }}
-            title="Required compiler/debugger binary not detected on PATH"
-          >
-            Toolchain missing
+        <span className={`cs-runtime-status ${toolchains ? (toolchainReady ? 'is-ready' : 'is-warning') : 'is-checking'}`}>
+          <span className="cs-runtime-dot" />
+          <span title={statusDetails} aria-label={statusDetails}>
+            {toolchains ? (toolchainReady ? 'Ready' : 'Needs setup') : 'Checking tools'}
           </span>
-        )}
+        </span>
       </div>
 
       {/* Center: Execution Transport */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="cs-transport">
         <button
           className="cs-btn cs-btn-primary"
           onClick={() => void runCurrentCode()}
@@ -215,7 +200,7 @@ export const TitleBar: React.FC = () => {
       </div>
 
       {/* Right: File & Library */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, position: 'relative' }} ref={popRef}>
+      <div className="cs-file-actions" ref={popRef}>
         <button className="cs-btn" onClick={() => setShowTemplates((v) => !v)} title="Load Starter Snippet">
           <BookOpen size={13} />
           <span>Snippets</span>

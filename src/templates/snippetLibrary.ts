@@ -83,40 +83,18 @@ while p is not None:
 print()`
   },
   {
-    id: 'js-ll-insert',
+    id: 'py-array-swap',
     category: 'Data Structures',
-    title: 'Linked List Insertion (JS)',
-    description: 'Real JS Node class allocation and reference pointer linking.',
-    language: 'javascript',
-    code: `class Node {
-  constructor(val) {
-    this.val = val;
-    this.next = null;
-  }
-}
+    title: 'Array Updates (Python)',
+    description: 'Follow array reads, swaps, and writes one step at a time.',
+    language: 'python',
+    code: `values = [8, 3, 6, 1]
 
-const head = new Node(10);
-head.next = new Node(20);
-head.next.next = new Node(40);
+for i in range(len(values) - 1):
+    if values[i] > values[i + 1]:
+        values[i], values[i + 1] = values[i + 1], values[i]
 
-let curr = head;
-while (curr !== null && curr.val !== 20) {
-  curr = curr.next;
-}
-
-if (curr !== null) {
-  const newNode = new Node(30);
-  newNode.next = curr.next;
-  curr.next = newNode;
-}
-
-let p = head;
-const out = [];
-while (p !== null) {
-  out.push(p.val);
-  p = p.next;
-}
-console.log(out.join(' -> '));`
+print(values)`
   },
   {
     id: 'c-ll-reverse',
@@ -196,40 +174,31 @@ int main() {
 }`
   },
   {
-    id: 'js-quicksort',
+    id: 'py-quicksort',
     category: 'Algorithms',
-    title: 'QuickSort + Partition (JS)',
-    description: 'In-place array partitioning with index pointers and recursive call tree.',
-    language: 'javascript',
-    code: `// @spec bars
-function partition(arr, low, high) {
-  const pivot = arr[high];
-  let i = low - 1;
-  for (let j = low; j < high; j++) {
-    if (arr[j] <= pivot) {
-      i++;
-      const tmp = arr[i];
-      arr[i] = arr[j];
-      arr[j] = tmp;
-    }
-  }
-  const tmp = arr[i + 1];
-  arr[i + 1] = arr[high];
-  arr[high] = tmp;
-  return i + 1;
-}
+    title: 'QuickSort + Partition (Python)',
+    description: 'Follow in-place array updates and recursive calls.',
+    language: 'python',
+    code: `# @spec bars
+def partition(values, low, high):
+    pivot = values[high]
+    i = low - 1
+    for j in range(low, high):
+        if values[j] <= pivot:
+            i += 1
+            values[i], values[j] = values[j], values[i]
+    values[i + 1], values[high] = values[high], values[i + 1]
+    return i + 1
 
-function quickSort(arr, low, high) {
-  if (low < high) {
-    const pi = partition(arr, low, high);
-    quickSort(arr, low, pi - 1);
-    quickSort(arr, pi + 1, high);
-  }
-}
+def quick_sort(values, low, high):
+    if low < high:
+        pivot_index = partition(values, low, high)
+        quick_sort(values, low, pivot_index - 1)
+        quick_sort(values, pivot_index + 1, high)
 
-const arr = [38, 27, 43, 3, 9, 82, 10];
-quickSort(arr, 0, arr.length - 1);
-console.log("Sorted:", arr.join(", "));`
+values = [38, 27, 43, 3, 9, 82, 10]
+quick_sort(values, 0, len(values) - 1)
+print("Sorted:", values)`
   },
   {
     id: 'py-dp-lcs',

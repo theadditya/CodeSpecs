@@ -13,6 +13,15 @@ export async function runCppTrace(request: TraceRequest): Promise<ExecutionTrace
   const isC = request.language === 'c';
   const toolchain = await resolveCppToolchain(isC ? 'c' : 'cpp');
   const compiler = toolchain.compiler;
+  if (!toolchain.debuggerReady) {
+    return {
+      schemaVersion: 1,
+      language: request.language,
+      steps: [],
+      compileError:
+        'CodeSpecs could not find a working C/C++ compiler and debugger. Windows release builds include these tools. On Linux, install GCC/G++ with GDB Python support (or Clang/LLDB); on macOS, install Xcode Command Line Tools. Then restart CodeSpecs.'
+    };
+  }
   const ext = isC ? 'c' : 'cpp';
   const workDir = await mkdtemp(join(tmpdir(), 'codespecs-cpp-'));
 

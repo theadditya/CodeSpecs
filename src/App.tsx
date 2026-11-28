@@ -45,7 +45,7 @@ export const App: React.FC = () => {
       const inEditable =
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'INPUT' ||
-        Boolean(target?.closest('.cm-editor'));
+        Boolean(target?.closest('.cm-editor, select, button, [contenteditable="true"]'));
 
       if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
         e.preventDefault();
@@ -77,10 +77,10 @@ export const App: React.FC = () => {
       const rect = workspaceRef.current.getBoundingClientRect();
       const relPct = ((ev.clientX - rect.left) / rect.width) * 100;
       if (side === 'left') {
-        setLeftPct(Math.max(20, Math.min(55, relPct)));
+        setLeftPct(Math.max(24, Math.min(52, Math.min(100 - rightPct - 25, relPct))));
       } else {
         const fromRight = 100 - relPct;
-        setRightPct(Math.max(16, Math.min(40, fromRight)));
+        setRightPct(Math.max(18, Math.min(34, Math.min(100 - leftPct - 25, fromRight))));
       }
     };
     const onUp = () => {
@@ -91,26 +91,32 @@ export const App: React.FC = () => {
     window.addEventListener('mouseup', onUp);
   };
 
-  const centerPct = Math.max(25, 100 - leftPct - rightPct);
+  const centerPct = 100 - leftPct - rightPct;
 
   return (
     <div className="cs-shell">
       <TitleBar />
 
-      <div ref={workspaceRef} className="cs-workspace">
-        <section className="cs-pane" style={{ width: `${leftPct}%` }}>
+      <div
+        ref={workspaceRef}
+        className="cs-workspace"
+        style={{
+          gridTemplateColumns: `minmax(300px, ${leftPct}fr) 6px minmax(380px, ${centerPct}fr) 6px minmax(270px, ${rightPct}fr)`
+        }}
+      >
+        <section className="cs-pane">
           <CodeEditor />
         </section>
 
         <div className="cs-resizer" onMouseDown={startDrag('left')} />
 
-        <section className="cs-pane" style={{ width: `${centerPct}%` }}>
+        <section className="cs-pane">
           <SpecCanvas />
         </section>
 
         <div className="cs-resizer" onMouseDown={startDrag('right')} />
 
-        <section className="cs-pane" style={{ width: `${rightPct}%` }}>
+        <section className="cs-pane">
           <InspectorDock />
         </section>
       </div>

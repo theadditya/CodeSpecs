@@ -1,4 +1,4 @@
-export type LanguageId = 'c' | 'cpp' | 'python' | 'javascript';
+export type LanguageId = 'c' | 'cpp' | 'python';
 
 export type PrimitiveType = 'int' | 'float' | 'bool' | 'string' | 'char';
 
@@ -69,6 +69,7 @@ export interface ExecutionTrace {
 export interface TraceRequest {
   language: LanguageId;
   code: string;
+  fileName?: string;
   stdin?: string;
   maxSteps?: number;
   timeoutMs?: number;
@@ -78,12 +79,13 @@ export interface ToolchainStatus {
   gcc: boolean;
   gpp: boolean;
   gdb: boolean;
+  gdbPython: boolean;
   clang?: boolean;
   clangpp?: boolean;
   lldb?: boolean;
+  lldbPython?: boolean;
   python3: boolean;
-  node: boolean;
-  versions: Partial<Record<'gcc' | 'gpp' | 'gdb' | 'clang' | 'clangpp' | 'lldb' | 'python3' | 'node', string>>;
+  versions: Partial<Record<'gcc' | 'gpp' | 'gdb' | 'clang' | 'clangpp' | 'lldb' | 'python3', string>>;
 }
 
 export interface FileDialogResult {

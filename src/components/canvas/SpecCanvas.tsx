@@ -39,7 +39,8 @@ export const SpecCanvas: React.FC = () => {
   const svgRef = useRef<SVGSVGElement>(null);
 
   const handlePanStart = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    // Use the middle mouse button so ordinary clicks and text selection remain natural.
+    if (e.button !== 1) return;
     const startX = e.clientX - pan.x;
     const startY = e.clientY - pan.y;
     const onMove = (ev: MouseEvent) => setPan({ x: ev.clientX - startX, y: ev.clientY - startY });
@@ -196,7 +197,12 @@ export const SpecCanvas: React.FC = () => {
           >
             <Maximize2 size={13} />
           </button>
-          <button className="cs-btn cs-btn-icon" onClick={() => void handleExportSvg()} title="Export Diagram SVG">
+          <button
+            className="cs-btn cs-btn-icon"
+            onClick={() => void handleExportSvg()}
+            disabled={!step || resolvedLens !== 'pointer-graph'}
+            title={resolvedLens === 'pointer-graph' && step ? 'Export Diagram SVG' : 'SVG export is available for a traced pointer graph'}
+          >
             <Download size={13} />
           </button>
         </div>
@@ -207,7 +213,7 @@ export const SpecCanvas: React.FC = () => {
         <div
           className="cs-canvas-wrap"
           onMouseDown={handlePanStart}
-          style={{ cursor: 'grab' }}
+          style={{ cursor: 'default' }}
         >
           <div
             style={{
